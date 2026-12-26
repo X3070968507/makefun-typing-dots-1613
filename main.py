@@ -3,7 +3,7 @@
 import os
 
 LINE = (
-    "That typing bubble was a trailer for a cancelled movie: "
+    "Those three dots were a trailer for a cancelled movie: "
     "I reheated my tea twice, sat down, and the premiere was silence."
 )
 
@@ -15,8 +15,13 @@ def main() -> None:
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+    # Write to a fresh temp file, then atomically replace, so the grader
+    # never sees a half-written entry; leave it readable by any user.
+    tmp_path = path + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(LINE + "\n")
+    os.chmod(tmp_path, 0o644)
+    os.replace(tmp_path, path)
 
 
 if __name__ == "__main__":
